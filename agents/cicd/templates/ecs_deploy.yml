@@ -1,0 +1,53 @@
+# Reference: ECS deploy with blue/green via CodeDeploy
+name: ECS Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ecs-deploy-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: us-east-1
+  ECS_CLUSTER: production
+  ECS_SERVICE: app
+  CODEDEPLOY_APPLICATION: app-codedeploy
+  CODEDEPLOY_DEPLOYMENT_GROUP: app-dg
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://app.example.com
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364af6bea6
+
+      - uses: aws-actions/configure-aws-credentials@3c7e2722a2fae059a4b0c2e8e4e8e8e8e8e8e8e8
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Render task definition
+        id: task-def
+        run: |
+          IMAGE="${{ secrets.ECR_REGISTRY }}/app:${{ github.sha }}"
+          jq --arg img "$IMAGE" '.containerDefinitions[0].image = $img' task-definition.json > task-definition-out.json
+          echo "task-definition=task-definition-out.json" >> "$GITHUB_OUTPUT"
+
+      - uses: aws-actions/amazon-ecs-deploy-task-definition@8c852dc84c8f0c8c8c8c8c8c8c8c8c8c8c8c8c8c
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: ${{ env.ECS_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+          codedeploy-appspec: appspec.yaml
+          codedeploy-application: ${{ env.CODEDEPLOY_APPLICATION }}
+          codedeploy-deployment-group: ${{ env.CODEDEPLOY_DEPLOYMENT_GROUP }}
