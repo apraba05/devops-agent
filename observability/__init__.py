@@ -1,0 +1,47 @@
+"""Platform observability: tracing, metrics, and structured logging."""
+
+from observability.otel import (
+    active_incidents,
+    approval_requests_total,
+    claude_api_calls_total,
+    claude_tokens_used_total,
+    count_tool_call,
+    get_logger,
+    get_tracer,
+    init_observability,
+    llm_api_calls_total,
+    llm_tokens_used_total,
+    log_claude_usage,
+    log_llm_usage,
+    log_task_event,
+    record_approval,
+    set_active_incidents,
+    task_duration_seconds,
+    tasks_total,
+    tool_calls_total,
+    trace_agent_call,
+)
+from observability.telemetry import setup_telemetry
+
+__all__ = [
+    "active_incidents",
+    "approval_requests_total",
+    "claude_api_calls_total",
+    "claude_tokens_used_total",
+    "count_tool_call",
+    "get_logger",
+    "get_tracer",
+    "init_observability",
+    "llm_api_calls_total",
+    "llm_tokens_used_total",
+    "log_claude_usage",
+    "log_llm_usage",
+    "log_task_event",
+    "record_approval",
+    "set_active_incidents",
+    "setup_telemetry",
+    "task_duration_seconds",
+    "tasks_total",
+    "tool_calls_total",
+    "trace_agent_call",
+]
