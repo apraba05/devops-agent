@@ -1,0 +1,5 @@
+Generic single-database configuration with an async engine.
+Set DATABASE_URL before running Alembic, e.g.:
+
+    export DATABASE_URL=postgresql://opsagent:opsagent@localhost:5432/opsagent
+    alembic upgrade head
